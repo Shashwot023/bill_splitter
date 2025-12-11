@@ -1,0 +1,189 @@
+<html>
+<head>
+    <title>Bill Details</title>
+    <style>
+        body {
+            font-family:  Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        . header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        . back-link {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+	    text-align: left;
+        }
+        . back-link:hover {
+            text-decoration: underline;
+        }
+	. creator {
+		color: #666;
+		font-size: 14px;
+		margin: 5px 0;
+	}
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+        button {
+            padding: 8px 16px;
+            background:  #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .finalize-btn {
+            background:  #28a745;
+            width: 100%;
+            padding:   12px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        .section {
+            background: #f9f9f9;
+            padding:   20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-badge.draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-badge.finalized {
+            background: #d4edda;
+            color: #155724;
+        }
+        .participant-item {
+            padding: 10px;
+            background: white;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .amount {
+            font-weight: bold;
+            color: #28a745;
+        }
+        .paid {
+            color: #28a745;
+        }
+        .unpaid {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Back Button -->
+    <div class="header">
+        <div>
+            <h2 style="margin: 0;">{{.Bill.Description}}</h2>
+	    <p class="creator">Created by: <strong>{{.Bill.CreatorName}}</strong></p>
+            <span class="status-badge {{.Bill.Status}}">{{.Bill.Status}}</span>
+        </div>
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <p>Bill ID: {{.Bill.ID}}</p>
+
+    <hr>
+
+    <!-- Participants Section -->
+    <div class="section">
+        <h3>Participants</h3>
+        {{if .Participants}}
+            {{range .Participants}}
+            <div class="participant-item">
+                <span>{{.Username}}</span>
+                    <span>
+                        <span class="amount">NPR {{.AmountOwed}}</span>
+                {{if eq $.Bill.Status "finalized"}}
+                        {{if .IsPaid}}
+                            <span class="paid">Paid</span>
+                        {{else}}
+                            <span class="unpaid">Unpaid</span>
+                        {{end}}
+                    </span>
+                {{else}}
+                    <span style="color: #666;">Added</span>
+                {{end}}
+            </div>
+            {{end}}
+        {{else}}
+            <p>No participants yet. </p>
+        {{end}}
+
+        {{if eq .Bill.Status "draft"}}
+        <hr>
+        <h4>Add Participant</h4>
+        <form action="/bills/{{.Bill.ID}}/participants/add" method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <button type="submit">Add</button>
+        </form>
+        {{end}}
+    </div>
+
+    <!-- Add Debt Items (only in draft mode with participants) -->
+    {{if eq .Bill.Status "draft"}}
+    {{if .Participants}}
+    <div class="section">
+        <h3>Add Debt Items</h3>
+        <form action="/bills/{{.Bill.ID}}/debts/add" method="POST">
+            <div>
+                <label>Select Participant:</label><br>
+                <select name="participant_id" required>
+                    {{range .Participants}}
+                    <option value="{{.ID}}">{{.Username}}</option>
+                    {{end}}
+                </select>
+            </div>
+
+            <div>
+                <label>Item Name (optional):</label><br>
+                <input type="text" name="item_name" placeholder="e.g., Pizza">
+            </div>
+
+            <div>
+                <label>Amount (NPR):</label><br>
+                <input type="number" name="amount" placeholder="e.g., 300.50" step="0.01" required>
+            </div>
+
+            <button type="submit">Add Debt Item</button>
+        </form>
+    </div>
+
+    <!-- Finalize Button -->
+    <form action="/bills/{{.Bill.ID}}/finalize" method="POST">
+        <button type="submit" class="finalize-btn">Finalize Bill & Calculate Totals</button>
+    </form>
+    {{end}}
+    {{end}}
+
+    <hr>
+
+    <!-- Debug Info -->
+    <details>
+        <summary>Debug Info</summary>
+        <p>Bill Status:  "{{.Bill.Status}}"</p>
+        <p>Participant Count: {{len .Participants}}</p>
+    </details>
+
+</body>
+</html>

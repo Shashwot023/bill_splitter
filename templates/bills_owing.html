@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bills I Owe - Bill Splitter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .bill-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .bill-card h3 {
+            margin:  0 0 10px 0;
+        }
+	.creator {
+		color: #666;
+		font-size: 14px;
+		margin: 5px 0;
+	}
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc3545;
+            margin: 10px 0;
+        }
+        .paid {
+            color: #28a745 !important;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius:  12px;
+            font-size:  12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-badge.paid {
+            background: #d4edda;
+            color:  #155724;
+        }
+        .status-badge.unpaid {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .btn {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn-pay {
+            background: #28a745;
+        }
+        . btn: hover {
+            opacity: 0.9;
+        }
+        .back-link {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 50px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Bills I Owe Money On</h2>
+        <a href="/dashboard" class="back-link">← Dashboard</a>
+    </div>
+
+    {{if .Bills}}
+        {{range .Bills}}
+        <div class="bill-card">
+            <h3>
+                {{.Description}}
+                {{if .IsPaid}}
+                    <span class="status-badge paid">✓ Paid</span>
+                {{else}}
+                    <span class="status-badge unpaid">Unpaid</span>
+                {{end}}
+            </h3>
+	    <p class="creator">Created by: <string>{{.CreatorName}}</strong></p>
+            <div class="amount {{if .IsPaid}}paid{{end}}">
+                NPR {{.AmountOwedNPR}}
+            </div>
+            <a href="/bills/{{.ID}}" class="btn">View Details</a>
+            {{if and (not .IsPaid) (eq .Status "finalized")}}
+                <form action="/bills/{{.ID}}/pay" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-pay" style="border:  none; cursor: pointer;">Mark as Paid</button>
+                </form>
+            {{end}}
+        </div>
+        {{end}}
+    {{else}}
+        <div class="empty-state">
+            <p>You don't owe money on any bills. </p>
+        </div>
+    {{end}}
+</body>
+</html>
